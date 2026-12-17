@@ -292,7 +292,7 @@
       el('div', {cls: 'ty-emoji', 'aria-hidden': 'true', text: '🎉🎄✨'}),
       el('h3', {text: fill(t.title || 'Thank you, {name}! 💚')}),
       el('div', {cls: 'ty-lines'}, (t.lines || []).map(function (l) { return el('p', {text: fill(l)}); })),
-      t.sign ? el('div', {cls: 'ty-sign', text: '— ' + t.sign}) : null,
+      t.sign ? el('div', {cls: 'ty-sign', text: t.sign}) : null,
       el('button', {cls: 'btn primary', type: 'button', text: 'Close', onclick: close})
     ]));
     document.body.appendChild(box);
