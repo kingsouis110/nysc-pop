@@ -192,6 +192,7 @@
           localStorage.setItem('popLastPost', String(Date.now()));
           textIn.value = ''; counter.textContent = '0/280';
           status.textContent = 'Sent! Thank you 💚 Your message is on the wall.';
+          thanks(c.thankYou, name);
         }).catch(function () { status.textContent = 'Could not send. Check your connection and try again.'; })
           .then(function () { send.disabled = false; });
       });
@@ -278,6 +279,24 @@
       });
       return {add: function (name, text) { return F.addDoc(col, {name: name, text: text, createdAt: F.serverTimestamp()}); }};
     });
+  }
+
+
+  function thanks(t, name) {
+    t = t || {};
+    var fill = function (s) { return String(s || '').split('{name}').join(name.split(/\s+/)[0]); };
+    var box = el('div', {cls: 'ty', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Thank you'});
+    function close() { box.classList.remove('on'); setTimeout(function () { box.remove(); }, 300); }
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    box.appendChild(el('div', {cls: 'ty-card'}, [
+      el('div', {cls: 'ty-emoji', 'aria-hidden': 'true', text: '🎉🎄✨'}),
+      el('h3', {text: fill(t.title || 'Thank you, {name}! 💚')}),
+      el('div', {cls: 'ty-lines'}, (t.lines || []).map(function (l) { return el('p', {text: fill(l)}); })),
+      t.sign ? el('div', {cls: 'ty-sign', text: '— ' + t.sign}) : null,
+      el('button', {cls: 'btn primary', type: 'button', text: 'Close', onclick: close})
+    ]));
+    document.body.appendChild(box);
+    requestAnimationFrame(function () { box.classList.add('on'); });
   }
 
   function fact(path, big, small) {

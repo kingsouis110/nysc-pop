@@ -68,5 +68,15 @@
   "authDomain": "nysc-pop.firebaseapp.com",
   "projectId": "nysc-pop",
   "appId": "1:838761348494:web:4b0cdb6d88f185088638df"
+ },
+ "thankYou": {
+  "_help": "Popup shown after someone sends a message. {name} becomes their name.",
+  "title": "Thank you, {name}! 💚",
+  "lines": [
+   "Your message is now on my Wall of love.",
+   "Wishing you a Merry Christmas 🎄 and a Happy New Year 2027 ✨",
+   "God bless you."
+  ],
+  "sign": "Samson"
  }
 }

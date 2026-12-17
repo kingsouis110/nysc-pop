@@ -143,6 +143,16 @@ footer .wave{position:absolute;top:-70px;left:0;width:100%;height:110px}
 .socials a{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
 .socials svg{width:22px;height:22px;fill:#fff}
 
+.ty{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .3s}
+.ty.on{opacity:1}
+.ty-card{max-width:400px;width:100%;text-align:center;background:linear-gradient(160deg,#0d5a30,#0b3f23);border:1px solid #17703f;border-radius:24px;padding:30px 24px 24px;box-shadow:0 30px 60px rgba(0,0,0,.5);transform:scale(.9);transition:transform .35s cubic-bezier(.22,1.4,.36,1)}
+.ty.on .ty-card{transform:none}
+.ty-emoji{font-size:40px;letter-spacing:6px}
+.ty-card h3{margin:12px 0 10px;font-size:24px;font-weight:900}
+.ty-lines p{margin:6px 0;color:#e1f3e8;line-height:1.5;font-size:16px}
+.ty-sign{margin:14px 0 20px;font-style:italic;font-weight:600;color:#bbf7d0}
+.ty-card .btn{width:100%;justify-content:center;background:#fff;color:#0b3f23}
+
 /* lightbox */
 .lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.93);display:none;align-items:center;justify-content:center;padding:18px}
 .lb.on{display:flex}
