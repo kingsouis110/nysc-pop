@@ -147,7 +147,7 @@
 
     /* ---------- contact: write a message + wall of love ---------- */
     var fb = c.firebase || {};
-    var live = !!(fb.apiKey && fb.projectId && fb.appId);
+    var live = !!(fb.projectId && fb.appId);
     var btns = el('div', {cls: 'cbtns'});
     if (wa) btns.appendChild(el('a', {cls: 'btn', href: wa, target: '_blank', rel: 'noopener'}, [icon(SOCIAL.whatsapp), 'WhatsApp me']));
     var shareLabel = el('span', {text: 'Share this page'});
@@ -266,9 +266,11 @@
   // Live wall: Firebase Firestore, loaded only when config.json has firebase settings
   function connect(fb, onChange) {
     var V = 'https://www.gstatic.com/firebasejs/10.14.1/';
-    return Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-firestore.js')]).then(function (mods) {
-      var A = mods[0], F = mods[1];
-      var app = A.initializeApp({apiKey: fb.apiKey, authDomain: fb.authDomain, projectId: fb.projectId, appId: fb.appId});
+    // apiKey can be left empty on Firebase Hosting: it is read from the site's own /__/firebase/init.json
+    var keys = fb.apiKey ? Promise.resolve(fb) : fetch('/__/firebase/init.json').then(function (r) { return r.json(); });
+    return Promise.all([keys, import(V + 'firebase-app.js'), import(V + 'firebase-firestore.js')]).then(function (mods) {
+      var k = mods[0], A = mods[1], F = mods[2];
+      var app = A.initializeApp({apiKey: fb.apiKey || k.apiKey, authDomain: fb.authDomain || k.authDomain, projectId: fb.projectId, appId: fb.appId});
       var store = F.getFirestore(app);
       var col = F.collection(store, 'wall');
       F.onSnapshot(F.query(col, F.orderBy('createdAt', 'desc'), F.limit(300)), function (snap) {
