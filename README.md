@@ -11,3 +11,12 @@ Everything on the page comes from **config.json**. To change something:
 - **Wall of love:** add messages to `"wall"`, e.g. `{"name":"Tolu","text":"Congrats boss!","date":"17 Dec"}`.
 - **Cover photo:** upload a new image into `media/` and set `"heroImage"` to `"media/yourfile.jpg"`.
 - **Photos and videos:** upload to `media/` and add them to `"photos"` or `"videos"`.
+
+## Hosting on Firebase
+
+1. Create a project at https://console.firebase.google.com (Analytics can stay off).
+2. On your PC, in this folder:
+   - `npm install -g firebase-tools`
+   - `firebase login`
+   - `firebase deploy --only hosting --project YOUR-PROJECT-ID`
+3. After editing `config.json` or adding media, run the deploy command again.
