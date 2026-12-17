@@ -32,6 +32,7 @@
     gallery: 'M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 13h14l-4.5-6-3.5 4.5-2.5-3z',
     play: 'M7 4v16l13-8z',
     chat: 'M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 22l4.3-2.4c.9.2 1.8.3 2.7.3 5.5 0 10-3.8 10-8.5S17.5 3 12 3z',
+    send: 'M2 21 23 12 2 3v7l15 2-15 2z',
     share: 'M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z'
   };
   var SOCIAL = {
@@ -144,28 +145,69 @@
     ])]));
     drawMedia();
 
-    /* ---------- contact: congratulate + wall of love ---------- */
+    /* ---------- contact: write a message + wall of love ---------- */
+    var fb = c.firebase || {};
+    var live = !!(fb.apiKey && fb.projectId && fb.appId);
     var btns = el('div', {cls: 'cbtns'});
-    if (wa) btns.appendChild(el('a', {cls: 'btn primary', href: wa, target: '_blank', rel: 'noopener'}, [icon(SOCIAL.whatsapp), 'Congratulate me on WhatsApp']));
+    if (wa) btns.appendChild(el('a', {cls: 'btn', href: wa, target: '_blank', rel: 'noopener'}, [icon(SOCIAL.whatsapp), 'WhatsApp me']));
     var shareLabel = el('span', {text: 'Share this page'});
-    btns.appendChild(el('button', {cls: 'btn' + (wa ? '' : ' primary'), type: 'button', onclick: function () {
+    btns.appendChild(el('button', {cls: 'btn', type: 'button', onclick: function () {
       var data = {title: document.title, text: 'Congratulate ' + (c.shortName || '') + ' on passing out of the NYSC 🎉', url: location.href};
       if (navigator.share) navigator.share(data).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { shareLabel.textContent = 'Link copied ✓'; });
     }}, [icon(P.share), shareLabel]));
-    var msgs = (c.wall || []).slice().reverse();
+
     var wall = el('div', {cls: 'wall'});
-    if (!msgs.length) wall.appendChild(el('div', {cls: 'empty', text: 'Be the first! Send a message and it will appear here.'}));
-    msgs.forEach(function (m) {
-      wall.appendChild(el('div', {cls: 'msg'}, [el('div', {cls: 'who'}, [m.name || 'A friend', el('span', {text: m.date || ''})]), el('div', {cls: 't', text: m.text || ''})]));
-    });
+    var countEl = el('span');
+    var curated = (c.wall || []).map(function (m) { return {name: m.name, text: m.text, label: m.date || ''}; }).reverse();
+    var liveMsgs = [];
+    function drawWall() {
+      var msgs = liveMsgs.concat(curated);
+      wall.textContent = '';
+      countEl.textContent = msgs.length + (msgs.length === 1 ? ' message' : ' messages');
+      if (!msgs.length) wall.appendChild(el('div', {cls: 'empty', text: 'No messages yet. Be the first to congratulate ' + (c.shortName || 'me') + '! 🎉'}));
+      msgs.forEach(function (m) { wall.appendChild(note(m)); });
+    }
+
+    var form = null;
+    if (live) {
+      var nameIn = el('input', {type: 'text', maxlength: '40', placeholder: 'Your name', 'aria-label': 'Your name', autocomplete: 'name', required: ''});
+      var textIn = el('textarea', {maxlength: '280', rows: '4', placeholder: 'Write your congratulations…', 'aria-label': 'Your message', required: ''});
+      var counter = el('span', {cls: 'counter', text: '0/280'});
+      var status = el('div', {cls: 'fstatus', role: 'status'});
+      var send = el('button', {cls: 'btn primary send', type: 'submit'}, [icon(P.send), 'Send congratulations']);
+      textIn.addEventListener('input', function () { counter.textContent = textIn.value.length + '/280'; });
+      var quick = el('div', {cls: 'quick'}, ['🎉', '🇳🇬', '👏', '💚', '🥳', '🙌'].map(function (e) {
+        return el('button', {type: 'button', 'aria-label': 'Add ' + e, text: e, onclick: function () { if (textIn.value.length < 276) { textIn.value += e; textIn.dispatchEvent(new Event('input')); textIn.focus(); } }});
+      }));
+      form = el('form', {cls: 'wform', novalidate: ''}, [nameIn, textIn, el('div', {cls: 'frow'}, [quick, counter]), send, status]);
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var name = nameIn.value.trim(), text = textIn.value.trim();
+        if (!name || !text) { status.textContent = 'Please add your name and a message.'; return; }
+        var last = +localStorage.getItem('popLastPost') || 0;
+        if (Date.now() - last < 60000) { status.textContent = 'Thank you! Please wait a minute before sending another.'; return; }
+        send.disabled = true; status.textContent = 'Sending…';
+        db.then(function (d) { return d.add(name.slice(0, 40), text.slice(0, 280)); }).then(function () {
+          localStorage.setItem('popLastPost', String(Date.now()));
+          textIn.value = ''; counter.textContent = '0/280';
+          status.textContent = 'Sent! Thank you 💚 Your message is on the wall.';
+        }).catch(function () { status.textContent = 'Could not send. Check your connection and try again.'; })
+          .then(function () { send.disabled = false; });
+      });
+      var db = connect(fb, function (msgs) { liveMsgs = msgs; drawWall(); });
+      db.catch(function () { countEl.textContent = 'offline'; });
+    }
+    drawWall();
+
     wrap.appendChild(el('section', {id: 'contact'}, [el('div', {cls: 'card contact rv'}, [
-      el('div', null, [
+      el('div', {cls: 'cleft'}, [
         el('h2', {cls: 'card-title'}, [icon(P.chat), 'Congratulate me']),
-        el('p', {text: 'Thank you for celebrating with me. Send ' + (c.shortName || 'me') + ' a message and the best ones go up on the Wall of love.'}),
+        el('p', {text: live ? 'Leave a message for ' + (c.shortName || 'me') + '. It appears on the Wall of love straight away.' : 'Thank you for celebrating with me! Send ' + (c.shortName || 'me') + ' a message.'}),
+        form,
         btns
       ]),
-      el('div', null, [el('div', {cls: 'wall-head'}, ['Wall of love', el('span', {text: msgs.length + (msgs.length === 1 ? ' message' : ' messages')})]), wall])
+      el('div', {cls: 'cright'}, [el('div', {cls: 'wall-head'}, [el('span', {cls: 'wt'}, ['💚 Wall of love']), countEl]), wall])
     ])]));
 
     /* ---------- footer ---------- */
@@ -199,6 +241,41 @@
       }, {rootMargin: '-45% 0px -50% 0px'});
       ['home', 'about', 'moments', 'contact'].forEach(function (id) { var n = document.getElementById(id); if (n) so.observe(n); });
     } else rv.forEach(function (n) { n.classList.add('in'); });
+  }
+
+
+  var COLORS = ['#16a34a', '#0ea5e9', '#f59e0b', '#a855f7', '#ef4444', '#14b8a6', '#ec4899'];
+  function ago(d) {
+    if (!d) return 'just now';
+    var s = (Date.now() - d.getTime()) / 1000;
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + 'm ago';
+    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+    return d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
+  }
+  function note(m) {
+    var name = String(m.name || 'A friend');
+    var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    var initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('');
+    var av = el('span', {cls: 'av', text: initials || '?'}); av.style.background = COLORS[h % COLORS.length];
+    return el('div', {cls: 'msg'}, [
+      el('div', {cls: 'who'}, [av, el('div', null, [el('b', {text: name}), el('small', {text: m.label != null ? m.label : ago(m.at)})])]),
+      el('div', {cls: 't', text: String(m.text || '')})
+    ]);
+  }
+  // Live wall: Firebase Firestore, loaded only when config.json has firebase settings
+  function connect(fb, onChange) {
+    var V = 'https://www.gstatic.com/firebasejs/10.14.1/';
+    return Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-firestore.js')]).then(function (mods) {
+      var A = mods[0], F = mods[1];
+      var app = A.initializeApp({apiKey: fb.apiKey, authDomain: fb.authDomain, projectId: fb.projectId, appId: fb.appId});
+      var store = F.getFirestore(app);
+      var col = F.collection(store, 'wall');
+      F.onSnapshot(F.query(col, F.orderBy('createdAt', 'desc'), F.limit(300)), function (snap) {
+        onChange(snap.docs.map(function (d) { var x = d.data(); return {name: x.name, text: x.text, at: x.createdAt ? x.createdAt.toDate() : null}; }));
+      });
+      return {add: function (name, text) { return F.addDoc(col, {name: name, text: text, createdAt: F.serverTimestamp()}); }};
+    });
   }
 
   function fact(path, big, small) {

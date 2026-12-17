@@ -61,5 +61,12 @@
  "heroPosition": "50% 18%",
  "statusTitle": "Passed Out",
  "statusImage": "media/photo01.jpg",
- "quote": "Served Nigeria. Building tomorrow."
+ "quote": "Served Nigeria. Building tomorrow.",
+ "firebase": {
+  "_help": "Paste from Firebase console > Project settings > Your apps > Web app config. These keys are safe to be public.",
+  "apiKey": "",
+  "authDomain": "",
+  "projectId": "",
+  "appId": ""
+ }
 }
