@@ -17,18 +17,33 @@
     return n;
   }
   function svg(markup) { var t = document.createElement('template'); t.innerHTML = markup.trim(); return t.content.firstChild; }
-  // only files from this site or https links are used
+  function icon(path) { return svg('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>'); }
+  // only files from this site's media folder or https links are used
   function safe(u) { return typeof u === 'string' && (/^media\/[\w.\-]+$/.test(u) || /^https:\/\//.test(u)) ? u : null; }
   function digits(s) { return String(s || '').replace(/\D/g, ''); }
+  function mmss(s) { s = Math.round(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 
-  var ICONS = {
-    instagram: '<svg viewBox="0 0 24 24"><path d="M12 7.3A4.7 4.7 0 1 0 16.7 12 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm6-7.9a1.1 1.1 0 1 1-1.1-1.1A1.1 1.1 0 0 1 18 7.1zM21.9 7a5.4 5.4 0 0 0-1.5-3.9A5.4 5.4 0 0 0 16.6 1.6C15 1.5 9 1.5 7.4 1.6A5.4 5.4 0 0 0 3.5 3.1 5.4 5.4 0 0 0 2 7c-.1 1.6-.1 7.6 0 9.2a5.4 5.4 0 0 0 1.5 3.9 5.4 5.4 0 0 0 3.9 1.5c1.6.1 7.6.1 9.2 0a5.4 5.4 0 0 0 3.9-1.5 5.4 5.4 0 0 0 1.5-3.9c.1-1.6.1-7.6-.1-9.2z"/></svg>',
-    tiktok: '<svg viewBox="0 0 24 24"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.1-2.8V9.1a6.2 6.2 0 1 0 5.4 6.1V8.6a7.7 7.7 0 0 0 4.5 1.4V6.8A4.5 4.5 0 0 1 16.6 2z"/></svg>',
-    x: '<svg viewBox="0 0 24 24"><path d="M17.8 2.3h3.3l-7.2 8.2 8.5 11.2h-6.6l-5.2-6.8-6 6.8H1.3l7.7-8.8L.9 2.3h6.8l4.7 6.2zm-1.2 17.4h1.8L6.6 4.2H4.6z"/></svg>',
-    facebook: '<svg viewBox="0 0 24 24"><path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.5c-4 0-4.9 3-4.9 4.9v2.1H6.8v4h2.3v10h4.9v-10h3.3l.4-4z"/></svg>',
-    linkedin: '<svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v12H3zm6.5 0h3.8v1.7h.1a4.2 4.2 0 0 1 3.8-2c4 0 4.8 2.6 4.8 6.1v6.2h-4v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.6h-4z"/></svg>',
-    github: '<svg viewBox="0 0 24 24"><path d="M12 1.3a10.7 10.7 0 0 0-3.4 20.9c.5.1.7-.2.7-.5v-1.9c-3 .6-3.6-1.4-3.6-1.4a2.8 2.8 0 0 0-1.2-1.6c-1-.7.1-.6.1-.6a2.2 2.2 0 0 1 1.6 1.1 2.3 2.3 0 0 0 3.1.9 2.3 2.3 0 0 1 .7-1.4c-2.4-.3-4.9-1.2-4.9-5.3a4.1 4.1 0 0 1 1.1-2.9 3.8 3.8 0 0 1 .1-2.8s.9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1a3.8 3.8 0 0 1 .1 2.8 4.1 4.1 0 0 1 1.1 2.9c0 4.1-2.5 5-4.9 5.3a2.6 2.6 0 0 1 .7 2v2.9c0 .3.2.6.7.5A10.7 10.7 0 0 0 12 1.3z"/></svg>',
-    whatsapp: '<svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A9.9 9.9 0 1 0 12 2zm5.8 14.1c-.2.7-1.4 1.3-2 1.4a4 4 0 0 1-1.8-.1 16 16 0 0 1-1.7-.6 13 13 0 0 1-5-4.4 5.6 5.6 0 0 1-1.2-3 3.2 3.2 0 0 1 1-2.4 1 1 0 0 1 .8-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6a8.6 8.6 0 0 0 1.6 2 7.9 7.9 0 0 0 2.3 1.4c.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3a2.4 2.4 0 0 1-.2 1.3z"/></svg>'
+  var P = {
+    card: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-3 8h6a3 3 0 0 0-6 0zm9-7v2h6V9zm0 4v2h4v-2z',
+    pin: 'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z',
+    cal: 'M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zM5 9v10h14V9zm2 2h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zm-8 4h2v2H7zm4 0h2v2h-2z',
+    arrow: 'M13.3 5.3 12 6.6l4.4 4.4H4v2h12.4L12 17.4l1.3 1.3L20 12z',
+    user: 'M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM3 21a9 9 0 0 1 18 0z',
+    gallery: 'M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 13h14l-4.5-6-3.5 4.5-2.5-3z',
+    play: 'M7 4v16l13-8z',
+    chat: 'M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 22l4.3-2.4c.9.2 1.8.3 2.7.3 5.5 0 10-3.8 10-8.5S17.5 3 12 3z',
+    share: 'M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z'
+  };
+  var SOCIAL = {
+    instagram: 'M12 7.3A4.7 4.7 0 1 0 16.7 12 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm6-7.9a1.1 1.1 0 1 1-1.1-1.1A1.1 1.1 0 0 1 18 7.1zM21.9 7a5.4 5.4 0 0 0-1.5-3.9A5.4 5.4 0 0 0 16.6 1.6C15 1.5 9 1.5 7.4 1.6A5.4 5.4 0 0 0 3.5 3.1 5.4 5.4 0 0 0 2 7c-.1 1.6-.1 7.6 0 9.2a5.4 5.4 0 0 0 1.5 3.9 5.4 5.4 0 0 0 3.9 1.5c1.6.1 7.6.1 9.2 0a5.4 5.4 0 0 0 3.9-1.5 5.4 5.4 0 0 0 1.5-3.9c.1-1.6.1-7.6-.1-9.2z',
+    tiktok: 'M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.1-2.8V9.1a6.2 6.2 0 1 0 5.4 6.1V8.6a7.7 7.7 0 0 0 4.5 1.4V6.8A4.5 4.5 0 0 1 16.6 2z',
+    x: 'M17.8 2.3h3.3l-7.2 8.2 8.5 11.2h-6.6l-5.2-6.8-6 6.8H1.3l7.7-8.8L.9 2.3h6.8l4.7 6.2zm-1.2 17.4h1.8L6.6 4.2H4.6z',
+    facebook: 'M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.5c-4 0-4.9 3-4.9 4.9v2.1H6.8v4h2.3v10h4.9v-10h3.3l.4-4z',
+    youtube: 'M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3z',
+    linkedin: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v12H3zm6.5 0h3.8v1.7h.1a4.2 4.2 0 0 1 3.8-2c4 0 4.8 2.6 4.8 6.1v6.2h-4v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.6h-4z',
+    github: 'M12 1.3a10.7 10.7 0 0 0-3.4 20.9c.5.1.7-.2.7-.5v-1.9c-3 .6-3.6-1.4-3.6-1.4a2.8 2.8 0 0 0-1.2-1.6c-1-.7.1-.6.1-.6a2.2 2.2 0 0 1 1.6 1.1 2.3 2.3 0 0 0 3.1.9 2.3 2.3 0 0 1 .7-1.4c-2.4-.3-4.9-1.2-4.9-5.3a4.1 4.1 0 0 1 1.1-2.9 3.8 3.8 0 0 1 .1-2.8s.9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1a3.8 3.8 0 0 1 .1 2.8 4.1 4.1 0 0 1 1.1 2.9c0 4.1-2.5 5-4.9 5.3a2.6 2.6 0 0 1 .7 2v2.9c0 .3.2.6.7.5A10.7 10.7 0 0 0 12 1.3z',
+    telegram: 'M21.9 3.6 18.7 19c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 12.7l-4.8-1.5c-1-.3-1-1 .2-1.5L20.5 2.4c.9-.3 1.6.2 1.4 1.2z',
+    whatsapp: 'M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A9.9 9.9 0 1 0 12 2zm5.8 14.1c-.2.7-1.4 1.3-2 1.4a4 4 0 0 1-1.8-.1 16 16 0 0 1-1.7-.6 13 13 0 0 1-5-4.4 5.6 5.6 0 0 1-1.2-3 3.2 3.2 0 0 1 1-2.4 1 1 0 0 1 .8-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6a8.6 8.6 0 0 0 1.6 2 7.9 7.9 0 0 0 2.3 1.4c.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3a2.4 2.4 0 0 1-.2 1.3z'
   };
 
   function render(c) {
@@ -36,145 +51,144 @@
     document.getElementById('navName').textContent = c.navName || c.lastName || '';
     var wa = digits(c.whatsapp) ? 'https://wa.me/' + digits(c.whatsapp) + '?text=' + encodeURIComponent(c.whatsappText || '') : null;
 
-    /* hero */
-    var facts = el('div', {cls: 'facts'}, [
-      fact('🪪', c.stateCode, 'NYSC state code'),
-      fact('📍', c.state, 'Place of service'),
-      fact('🎓', 'Passed out', c.popDate)
+    /* ---------- hero ---------- */
+    var heroPhoto = el('div', {cls: 'hero-photo'}, [
+      safe(c.heroImage) ? el('img', {src: safe(c.heroImage), alt: c.firstNames + ' ' + c.lastName, fetchpriority: 'high'}) : null
     ]);
-    var hero = el('header', {cls: 'hero', id: 'home'}, [el('div', {cls: 'container hero-grid'}, [
-      el('div', {cls: 'hero-text'}, [
-        el('span', {cls: 'chip-top', text: '✓ ' + c.batch}),
+    if (c.heroPosition) heroPhoto.style.setProperty('--hero-pos', String(c.heroPosition).replace(/[^\d% .]/g, ''));
+    app.appendChild(el('header', {cls: 'hero', id: 'home'}, [
+      heroPhoto,
+      svg('<svg class="hero-swoosh" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><path d="M400 0 C 380 170, 300 300, 110 400 L400 400 Z" fill="#16a34a" opacity=".55"/><path d="M400 70 C 370 220, 300 330, 190 400 L400 400 Z" fill="#15803d"/><path d="M400 150 C 380 270, 330 350, 270 400 L400 400 Z" fill="#0b4d2a"/><path d="M400 0 C 380 170, 300 300, 110 400" stroke="#86efac" stroke-width="3" fill="none" opacity=".7"/></svg>'),
+      el('div', {cls: 'wrap hero-in'}, [
+        el('span', {cls: 'chip-top'}, [el('span', {cls: 'seal', 'aria-hidden': 'true', text: '✓'}), c.batch]),
         el('h1', null, [el('span', {text: c.firstNames}), el('span', {cls: 'g', text: c.lastName})]),
         el('p', {cls: 'tagline', text: c.tagline}),
-        svg('<svg class="swoosh" width="150" height="12" viewBox="0 0 150 12"><path d="M3 9 C 40 2, 100 2, 147 6" stroke="#3fb950" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'),
-        facts,
-        el('a', {cls: 'cta', href: '#congratulate'}, [el('span', {text: '🎉 Congratulate me'}), el('span', {cls: 'arr', 'aria-hidden': 'true', text: '→'})])
-      ]),
-      el('div', {cls: 'hero-art'}, [
-        svg('<svg viewBox="0 0 600 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ea043"/><stop offset="1" stop-color="#0f5132"/></linearGradient></defs><path d="M600 40 C 470 120, 520 300, 330 360 C 200 400, 90 420, 0 500 L600 500 Z" fill="url(#sw)" opacity=".9"/><path d="M600 120 C 520 200, 540 330, 380 400 C 280 440, 160 460, 60 500 L600 500 Z" fill="#0a3a22" opacity=".85"/><path d="M600 10 C 500 90, 470 250, 300 330" stroke="#7ee787" stroke-width="5" fill="none" opacity=".55"/></svg>'),
-        safe(c.heroImage) ? el('img', {src: safe(c.heroImage), alt: c.firstNames + ' ' + c.lastName + ' in NYSC uniform', fetchpriority: 'high'}) : null
+        svg('<svg class="underline" viewBox="0 0 130 12" aria-hidden="true"><path d="M3 9 C 40 2, 90 2, 127 6" stroke="#22c55e" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'),
+        el('div', {cls: 'facts'}, [
+          fact(P.card, c.stateCode, 'NYSC state code'),
+          fact(P.pin, c.state, 'Place of service'),
+          fact(P.cal, 'Passed Out', c.popDate)
+        ]),
+        el('a', {cls: 'cta', href: '#contact'}, [el('span', {cls: 'long', text: '🎉 Congratulate me on my service year!'}), el('span', {cls: 'short', text: '🎉 Congratulate me!'}), el('span', {cls: 'arr'}, [icon(P.arrow)])])
       ])
-    ])]);
-    app.appendChild(hero);
+    ]));
 
-    var wrap = el('div', {cls: 'container'});
+    var wrap = el('div', {cls: 'wrap'});
     app.appendChild(wrap);
 
-    /* status + about */
+    /* ---------- status + about ---------- */
     var fill = el('div', {cls: 'fill'});
+    var tags = (c.tags || []).map(function (t) {
+      if (/corperhq/i.test(t) && c.corperhq && safe(c.corperhq.url)) return el('a', {cls: 'tag', href: safe(c.corperhq.url), target: '_blank', rel: 'noopener', text: t + ' ↗'});
+      return el('span', {cls: 'tag', text: t});
+    });
     wrap.appendChild(el('section', {id: 'about'}, [el('div', {cls: 'row2'}, [
       el('div', {cls: 'card status rv'}, [
+        safe(c.statusImage) ? el('img', {cls: 'bgimg', src: safe(c.statusImage), alt: '', loading: 'lazy'}) : null,
         el('div', {cls: 'st-head'}, [el('span', {cls: 'dot'}), 'NYSC Status']),
-        el('h3', {text: 'Passed out ✓'}),
-        el('div', {cls: 'sub', text: c.batch.replace('NYSC ', '') + '  •  ' + c.state}),
+        el('h3', null, [c.statusTitle || 'Passed Out', el('span', {cls: 'flag', 'aria-label': 'Nigerian flag'}, [el('i'), el('i'), el('i')])]),
+        el('div', {cls: 'sub'}, [c.batch.replace(/^NYSC\s*/, ''), el('b', {text: '•'}), c.state]),
         el('div', {cls: 'bar'}, [el('div', {cls: 'track'}, [fill]), el('b', {text: '100%'})]),
-        el('div', {cls: 'st-date'}, ['📅 ', 'Passing Out Parade: ' + c.popDate])
+        el('div', {cls: 'st-date'}, [icon(P.cal), 'Passing Out Parade: ' + c.popDate])
       ]),
       el('div', {cls: 'card about rv'}, [
-        el('h2', null, [el('span', {cls: 'ic', text: '👤'}), 'About me']),
+        el('h2', {cls: 'card-title'}, [icon(P.user), 'About Me']),
         el('p', {text: c.about}),
-        el('div', {cls: 'tags'}, (c.tags || []).map(function (t) { return el('span', {cls: 'tag', text: t}); }))
+        el('div', {cls: 'tags'}, tags)
       ])
     ])]));
-    setTimeout(function () { fill.style.width = '100%'; }, 400);
+    setTimeout(function () { fill.style.width = '100%'; }, 500);
 
-    /* CorperHQ */
-    if (c.corperhq) {
-      wrap.appendChild(el('section', null, [el('div', {cls: 'card chq rv'}, [
-        safe(c.corperhq.image) ? el('img', {src: safe(c.corperhq.image), alt: 'The CorperHQ website', loading: 'lazy'}) : null,
-        el('div', {cls: 'in'}, [
-          el('span', {cls: 'k', text: 'build: shipped during service'}),
-          el('h3', {text: 'I built CorperHQ 🛠️'}),
-          el('p', {text: c.corperhq.text}),
-          safe(c.corperhq.url) ? el('a', {cls: 'btn primary', href: safe(c.corperhq.url), target: '_blank', rel: 'noopener', text: 'Visit corperhq.com ↗'}) : null
-        ])
-      ])]));
-    }
-
-    /* service log */
-    if (c.log && c.log.length) {
-      wrap.appendChild(el('section', null, [el('div', {cls: 'card rv'}, [
-        el('h2', null, [el('span', {cls: 'ic', text: '⌘'}), 'Service log']),
-        el('ul', {cls: 'log'}, c.log.map(function (l, i) {
-          return el('li', null, [el('span', {cls: 'h', text: l[0] + ' '}), el('span', {cls: 't', text: l[1] + ': '}), el('span', {cls: i === c.log.length - 1 ? 'ok' : '', text: l[2]})]);
-        }))
-      ])]));
-    }
-
-    /* moments */
+    /* ---------- media gallery ---------- */
     var photos = (c.photos || []).filter(safe);
     var videos = (c.videos || []).filter(function (v) { return safe(v.src); });
     var pGrid = el('div', {cls: 'photos'});
     var vGrid = el('div', {cls: 'videos'});
     var all = false;
+    var toggle = el('button', {cls: 'viewall', type: 'button'});
+    function videoBox(v, tall) {
+      var box = el('div', {cls: 'vbox'});
+      box.style.aspectRatio = tall ? '4 / 5' : (window.innerWidth <= 640 ? '16 / 11' : '1.48 / 1');
+      var dur = el('span', {cls: 'dur', text: '--:--'});
+      var probe = document.createElement('video');
+      probe.preload = 'metadata'; probe.src = v.src;
+      probe.addEventListener('loadedmetadata', function () { if (isFinite(probe.duration)) dur.textContent = mmss(probe.duration); });
+      box.appendChild(safe(v.poster) ? el('img', {src: safe(v.poster), alt: v.caption || 'Video', loading: 'lazy'}) : el('div'));
+      box.appendChild(el('span', {cls: 'play'}, [icon(P.play)]));
+      box.appendChild(dur);
+      box.appendChild(el('button', {cls: 'hit', type: 'button', 'aria-label': 'Play video: ' + (v.caption || ''), onclick: function () {
+        box.textContent = '';
+        var vid = el('video', {src: v.src, controls: '', playsinline: '', autoplay: ''});
+        box.appendChild(vid);
+        var p = vid.play(); if (p && p.catch) p.catch(function () {});
+      }}));
+      return el('div', null, [box, v.caption ? el('div', {cls: 'vcap', text: v.caption}) : null]);
+    }
     function drawMedia() {
       pGrid.textContent = ''; vGrid.textContent = '';
-      pGrid.className = 'photos' + (all ? ' all' : '');
-      vGrid.className = 'videos' + (all ? ' all' : '');
-      (all ? photos : photos.slice(0, 6)).forEach(function (p, i) {
+      (all ? photos : photos.slice(0, 3)).forEach(function (p, i) {
         pGrid.appendChild(el('button', {type: 'button', 'aria-label': 'Open photo ' + (i + 1), onclick: function () { openLb(p); }}, [el('img', {src: p, alt: 'Photo ' + (i + 1), loading: 'lazy'})]));
       });
-      (all ? videos : videos.slice(0, 1)).forEach(function (v) {
-        vGrid.appendChild(el('div', null, [el('video', {src: v.src, poster: safe(v.poster), controls: '', playsinline: '', preload: 'metadata'}), v.caption ? el('div', {cls: 'vcap', text: v.caption}) : null]));
-      });
-      toggle.textContent = all ? 'Show less ↑' : 'View all ' + (photos.length + videos.length) + ' →';
+      (all ? videos : videos.slice(0, 1)).forEach(function (v) { vGrid.appendChild(videoBox(v, all)); });
+      toggle.textContent = '';
+      toggle.appendChild(document.createTextNode(all ? 'Show less' : 'View All'));
+      toggle.appendChild(icon(P.arrow));
     }
-    var toggle = el('button', {cls: 'viewall', type: 'button', onclick: function () { all = !all; drawMedia(); if (!all) document.getElementById('moments').scrollIntoView(); }});
+    toggle.addEventListener('click', function () { all = !all; drawMedia(); if (!all) document.getElementById('moments').scrollIntoView(); });
     wrap.appendChild(el('section', {id: 'moments'}, [el('div', {cls: 'card rv'}, [
-      el('div', {cls: 'media-head'}, [el('h2', {style: 'margin:0'}, [el('span', {cls: 'ic', text: '🖼️'}), 'Moments']), toggle]),
+      el('div', {cls: 'media-head'}, [el('h2', {cls: 'card-title'}, [el('span', {cls: 'ic-box'}, [icon(P.gallery)]), 'Media Gallery']), toggle]),
       el('div', {cls: 'media-grid'}, [
-        el('div', null, [el('div', {cls: 'subhead', text: 'Photos'}), pGrid]),
-        el('div', null, [el('div', {cls: 'subhead', text: 'Videos'}), vGrid])
+        el('div', null, [el('div', {cls: 'subhead'}, [el('span', {cls: 'barl'}), 'Photos']), pGrid]),
+        el('div', null, [el('div', {cls: 'subhead'}, [icon(P.play), 'Videos']), vGrid])
       ])
     ])]));
     drawMedia();
 
-    /* congratulate + wall */
+    /* ---------- contact: congratulate + wall of love ---------- */
     var btns = el('div', {cls: 'cbtns'});
-    if (wa) btns.appendChild(el('a', {cls: 'btn primary', href: wa, target: '_blank', rel: 'noopener', text: '💬 Send me a WhatsApp message'}));
-    var share = el('button', {cls: 'btn', type: 'button', text: '🔗 Share this page'});
-    share.addEventListener('click', function () {
+    if (wa) btns.appendChild(el('a', {cls: 'btn primary', href: wa, target: '_blank', rel: 'noopener'}, [icon(SOCIAL.whatsapp), 'Congratulate me on WhatsApp']));
+    var shareLabel = el('span', {text: 'Share this page'});
+    btns.appendChild(el('button', {cls: 'btn' + (wa ? '' : ' primary'), type: 'button', onclick: function () {
       var data = {title: document.title, text: 'Congratulate ' + (c.shortName || '') + ' on passing out of the NYSC 🎉', url: location.href};
       if (navigator.share) navigator.share(data).catch(function () {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { share.textContent = '✓ Link copied'; });
-    });
-    btns.appendChild(share);
-    var wall = el('div', {cls: 'wall'});
+      else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { shareLabel.textContent = 'Link copied ✓'; });
+    }}, [icon(P.share), shareLabel]));
     var msgs = (c.wall || []).slice().reverse();
-    if (!msgs.length) wall.appendChild(el('div', {cls: 'empty', text: 'Be the first: send a message and it will appear here.'}));
+    var wall = el('div', {cls: 'wall'});
+    if (!msgs.length) wall.appendChild(el('div', {cls: 'empty', text: 'Be the first! Send a message and it will appear here.'}));
     msgs.forEach(function (m) {
       wall.appendChild(el('div', {cls: 'msg'}, [el('div', {cls: 'who'}, [m.name || 'A friend', el('span', {text: m.date || ''})]), el('div', {cls: 't', text: m.text || ''})]));
     });
-    wrap.appendChild(el('section', {id: 'congratulate'}, [el('div', {cls: 'card congrats rv'}, [
-      el('div', {cls: 'big', text: '🎉'}),
-      el('h2', {text: 'Approve my pull request'}),
-      el('p', {text: 'Send ' + (c.shortName || 'me') + ' a congratulation. The best messages go up on the Wall of love below.'}),
-      btns,
-      el('div', {cls: 'count'}, [el('b', {text: String(msgs.length)}), msgs.length === 1 ? ' congratulation so far' : ' congratulations so far']),
-      wall
+    wrap.appendChild(el('section', {id: 'contact'}, [el('div', {cls: 'card contact rv'}, [
+      el('div', null, [
+        el('h2', {cls: 'card-title'}, [icon(P.chat), 'Congratulate me']),
+        el('p', {text: 'Thank you for celebrating with me. Send ' + (c.shortName || 'me') + ' a message and the best ones go up on the Wall of love.'}),
+        btns
+      ]),
+      el('div', null, [el('div', {cls: 'wall-head'}, ['Wall of love', el('span', {text: msgs.length + (msgs.length === 1 ? ' message' : ' messages')})]), wall])
     ])]));
 
-    /* footer */
+    /* ---------- footer ---------- */
     var socials = el('div', {cls: 'socials'});
-    if (wa) socials.appendChild(el('a', {href: wa, target: '_blank', rel: 'noopener', 'aria-label': 'WhatsApp'}, [svg(ICONS.whatsapp)]));
+    if (wa) socials.appendChild(el('a', {href: wa, target: '_blank', rel: 'noopener', 'aria-label': 'WhatsApp'}, [icon(SOCIAL.whatsapp)]));
     Object.keys(c.socials || {}).forEach(function (k) {
       var u = safe(c.socials[k]);
-      if (u && ICONS[k]) socials.appendChild(el('a', {href: u, target: '_blank', rel: 'noopener', 'aria-label': k}, [svg(ICONS[k])]));
+      if (u && SOCIAL[k]) socials.appendChild(el('a', {href: u, target: '_blank', rel: 'noopener', 'aria-label': k}, [icon(SOCIAL[k])]));
     });
-    var foot = el('footer', null, [
-      svg('<svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1440 V18 C 1100 70, 700 -10, 0 40 Z" fill="#0b1110"/><path d="M0 40 C 700 -10, 1100 70, 1440 18" stroke="#3fb950" stroke-width="3" fill="none" opacity=".7"/></svg>'),
-      el('div', {cls: 'container foot'}, [
-        el('div', {cls: 'quote'}, ['"Served Nigeria. Building tomorrow."', el('small', {cls: 'mono', text: 'Built by ' + c.firstNames + ' ' + c.lastName + ' · Builder of CorperHQ'})]),
+    document.body.insertBefore(el('footer', null, [
+      svg('<svg class="wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 400 120, 900 0, 1440 50 V110 H0 Z" fill="#06301a"/><path d="M0 40 C 400 120, 900 0, 1440 50" stroke="#22c55e" stroke-width="5" fill="none"/><path d="M0 62 C 420 125, 950 30, 1440 70" stroke="#16a34a" stroke-width="2" fill="none" opacity=".5"/></svg>'),
+      el('div', {cls: 'wrap foot'}, [
+        el('div', {cls: 'quote'}, ['"' + (c.quote || c.tagline) + '"',
+          svg('<svg viewBox="0 0 90 10" aria-hidden="true"><path d="M3 7 C 30 2, 60 2, 87 5" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'),
+          el('small', {text: 'Built by ' + c.firstNames + ' ' + c.lastName + ' · Builder of CorperHQ'})]),
         socials.children.length ? socials : null
       ])
-    ]);
-    document.body.insertBefore(foot, document.getElementById('lb'));
+    ]), document.getElementById('lb'));
 
-    /* reveal on scroll and active nav link */
+    /* ---------- reveal on scroll + active nav link ---------- */
     var rv = Array.prototype.slice.call(document.querySelectorAll('.rv'));
     if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold: .12});
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold: .1});
       rv.forEach(function (n) { io.observe(n); });
       var links = document.querySelectorAll('.links a');
       var so = new IntersectionObserver(function (es) {
@@ -183,12 +197,12 @@
           links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); });
         });
       }, {rootMargin: '-45% 0px -50% 0px'});
-      ['home', 'about', 'moments', 'congratulate'].forEach(function (id) { var n = document.getElementById(id); if (n) so.observe(n); });
+      ['home', 'about', 'moments', 'contact'].forEach(function (id) { var n = document.getElementById(id); if (n) so.observe(n); });
     } else rv.forEach(function (n) { n.classList.add('in'); });
   }
 
-  function fact(icon, big, small) {
-    return el('div', {cls: 'fact'}, [el('span', {cls: 'ic', text: icon}), el('div', null, [el('b', {text: big}), el('small', {text: small})])]);
+  function fact(path, big, small) {
+    return el('div', {cls: 'fact'}, [icon(path), el('div', null, [el('b', {text: big}), el('small', {text: small})])]);
   }
 
   var lb = document.getElementById('lb');

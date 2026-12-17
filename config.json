@@ -1,40 +1,65 @@
 {
-  "_help": "This file is your settings. Edit it on GitHub (pencil icon), press Commit, and the site updates in about a minute. Photos and videos go in the media folder.",
-  "firstNames": "Oyewande Samson",
-  "lastName": "Oluwaseyi",
-  "navName": "Oluwaseyi",
-  "shortName": "Samson",
-  "tagline": "Served Nigeria. Building tomorrow.",
-  "batch": "NYSC Batch A1 2026",
-  "stateCode": "OY/26A/2414",
-  "state": "Oyo State",
-  "popDate": "17 December 2026",
-  "heroImage": "media/hero.webp",
-  "about": "A software engineer and proud corps member. During my service year I built CorperHQ for fellow corpers, served my community, and kept the talking drum loud.",
-  "tags": ["Software engineer", "Builder of CorperHQ", "Talking drummer", "Service"],
-  "corperhq": {
-    "image": "media/corperhq.jpg",
-    "url": "https://corperhq.com",
-    "text": "Real PPA reviews from real corps members, so the next batch knows the stipend, the stress and the accommodation before they report."
+ "_help": "This file is your settings. Edit it on GitHub (pencil icon), press Commit, and the site updates in about a minute. Photos and videos go in the media folder.",
+ "firstNames": "Oyewande Samson",
+ "lastName": "Oluwaseyi",
+ "navName": "Oluwaseyi",
+ "shortName": "Samson",
+ "tagline": "Served Nigeria. Building Tomorrow.",
+ "batch": "NYSC Batch A1 2026",
+ "stateCode": "OY/26A/2414",
+ "state": "Oyo State",
+ "popDate": "17 December 2026",
+ "heroImage": "media/photo03.jpg",
+ "about": "A software engineer and dedicated corps member with a passion for service, innovation and community development. During my service year I built CorperHQ for fellow corpers.",
+ "tags": [
+  "Service",
+  "Innovation",
+  "Builder of CorperHQ"
+ ],
+ "corperhq": {
+  "image": "media/corperhq.jpg",
+  "url": "https://corperhq.com",
+  "text": "Real PPA reviews from real corps members, so the next batch knows the stipend, the stress and the accommodation before they report."
+ },
+ "photos": [
+  "media/photo10.jpg",
+  "media/video1-poster.jpg",
+  "media/photo07.jpg",
+  "media/photo02.jpg",
+  "media/photo09.jpg",
+  "media/photo11.jpg",
+  "media/photo03.jpg",
+  "media/photo05.jpg",
+  "media/photo06.jpg",
+  "media/photo04.jpg",
+  "media/photo01.jpg",
+  "media/photo08.jpg"
+ ],
+ "videos": [
+  {
+   "src": "media/video1.mp4",
+   "poster": "media/video1-poster.jpg",
+   "caption": "Where the code happens"
   },
-  "log": [
-    ["a1f26", "camp", "reported to orientation camp, Oyo State"],
-    ["3c9e0", "ppa", "served my primary assignment"],
-    ["7b2d4", "build", "shipped CorperHQ for fellow corpers"],
-    ["9e41a", "culture", "kept the talking drum loud"],
-    ["2414f", "pop", "passed out on 17 December 2026"]
-  ],
-  "photos": [
-    "media/photo10.jpg", "media/photo07.jpg", "media/photo03.jpg", "media/photo09.jpg",
-    "media/photo02.jpg", "media/photo11.jpg", "media/photo05.jpg", "media/photo06.jpg",
-    "media/photo04.jpg", "media/photo01.jpg", "media/photo08.jpg"
-  ],
-  "videos": [
-    {"src": "media/video2.mp4", "poster": "media/video2-poster.jpg", "caption": "Talking drum and celebration with fellow corps members"},
-    {"src": "media/video1.mp4", "poster": "media/video1-poster.jpg", "caption": "Where the code happens"}
-  ],
-  "whatsapp": "",
-  "whatsappText": "Congratulations Samson on your Passing Out Parade! 🎉🇳🇬",
-  "socials": {"instagram": "", "tiktok": "", "x": "", "facebook": "", "linkedin": "", "github": ""},
-  "wall": []
+  {
+   "src": "media/video2.mp4",
+   "poster": "media/video2-poster.jpg",
+   "caption": "Talking drum and celebration with fellow corps members"
+  }
+ ],
+ "whatsapp": "",
+ "whatsappText": "Congratulations Samson on your Passing Out Parade! 🎉🇳🇬",
+ "socials": {
+  "instagram": "",
+  "tiktok": "",
+  "x": "",
+  "facebook": "",
+  "linkedin": "",
+  "github": ""
+ },
+ "wall": [],
+ "heroPosition": "50% 18%",
+ "statusTitle": "Passed Out",
+ "statusImage": "media/photo01.jpg",
+ "quote": "Served Nigeria. Building tomorrow."
 }
